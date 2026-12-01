@@ -1,0 +1,2886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlobalGoals — SDG Learning App</title>
+    <style>
+        /* ==========================================================================
+           1. CSS RESET & DESIGN TOKENS (100% Self-Contained, Zero CDN Dependencies)
+           ========================================================================== */
+        :root {
+            --bg-app: #0f172a;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8fafc;
+            --bg-muted: #f1f5f9;
+            --border-light: #e2e8f0;
+            --border-medium: #cbd5e1;
+            --text-main: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --primary: #059669;
+            --primary-hover: #047857;
+            --primary-light: #d1fae5;
+            --ff-blue: #007aff;
+            --ff-blue-hover: #0062cc;
+            --success: #10b981;
+            --success-bg: #ecfdf5;
+            --danger: #ef4444;
+            --danger-bg: #fef2f2;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --radius-xl: 24px;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        button, input {
+            font-family: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ==========================================================================
+           2. TOP UTILITY HEADER (App Controls & FlutterFlow Blueprint Drawer Trigger)
+           ========================================================================== */
+        .top-bar {
+            width: 100%;
+            max-width: 1120px;
+            padding: 14px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: rgba(30, 41, 59, 0.9);
+            border-bottom: 1px solid #334155;
+            color: #f8fafc;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        @media (min-width: 768px) {
+            .top-bar {
+                margin-top: 16px;
+                border-radius: var(--radius-lg);
+                border: 1px solid #334155;
+            }
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #10b981, #007aff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .brand-sub {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .top-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-ff {
+            background: linear-gradient(135deg, var(--ff-blue), #4f46e5);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+        }
+
+        .btn-ff:hover {
+            filter: brightness(1.08);
+        }
+
+        .btn-reset-demo {
+            background: #334155;
+            color: #e2e8f0;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 10px;
+        }
+
+        .btn-reset-demo:hover {
+            background: #475569;
+        }
+
+        /* ==========================================================================
+           3. MAIN APPLICATION VIEWPORT SHELL (Adapts smoothly to Laptop & Tablet)
+           ========================================================================== */
+        .app-workspace {
+            width: 100%;
+            max-width: 1120px;
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            padding: 0;
+        }
+
+        @media (min-width: 768px) {
+            .app-workspace {
+                padding: 20px;
+            }
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 920px;
+            min-height: calc(100vh - 65px);
+            background: var(--bg-surface);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @media (min-width: 768px) {
+            .app-shell {
+                min-height: 740px;
+                border-radius: var(--radius-xl);
+                box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+                border: 1px solid #334155;
+            }
+        }
+
+        /* ==========================================================================
+           4. SCREEN 1: SPLASH / START SCREEN
+           ========================================================================== */
+        .screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            animation: fadeIn 0.25s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .splash-screen {
+            background: linear-gradient(145deg, #064e3b 0%, #0f766e 48%, #1e1b4b 100%);
+            color: #ffffff;
+            padding: 36px 24px;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+        }
+
+        .splash-badge {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+        }
+
+        .splash-hero {
+            max-width: 460px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .sdg-wheel-wrap {
+            width: 124px;
+            height: 124px;
+            border-radius: 32px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.25);
+        }
+
+        .sdg-wheel-svg {
+            width: 84px;
+            height: 84px;
+            animation: slowSpin 28s linear infinite;
+        }
+
+        @keyframes slowSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .splash-title {
+            font-size: clamp(28px, 5vw, 40px);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+        }
+
+        .splash-desc {
+            font-size: 15px;
+            color: #d1fae5;
+            line-height: 1.6;
+        }
+
+        .splash-actions {
+            width: 100%;
+            max-width: 360px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-cta-white {
+            width: 100%;
+            padding: 16px 24px;
+            background: #ffffff;
+            color: #064e3b;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-cta-white:hover {
+            background: #ecfdf5;
+        }
+
+        /* ==========================================================================
+           5. SCREEN 2: SIGN-IN / SIGN-UP SCREEN
+           ========================================================================== */
+        .auth-screen {
+            background: var(--bg-surface);
+            padding: 28px 24px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .auth-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .btn-icon-back {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--bg-muted);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-icon-back:hover {
+            background: var(--border-light);
+        }
+
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: var(--bg-muted);
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .auth-tab-btn {
+            padding: 10px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .auth-tab-btn.active {
+            background: #ffffff;
+            color: var(--text-main);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1.5px solid var(--border-light);
+            border-radius: 12px;
+            font-size: 14px;
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+            background: #ffffff;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px 20px;
+            background: var(--primary);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .auth-secondary-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-outline {
+            padding: 12px;
+            border: 1.5px solid var(--border-light);
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-outline:hover {
+            background: var(--bg-subtle);
+            border-color: var(--border-medium);
+        }
+
+        /* ==========================================================================
+           6. SCREEN 3: SDG SELECTION DASHBOARD (All 17 Goals + Progress + Search)
+           ========================================================================== */
+        .dash-header {
+            background: #ffffff;
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .dash-user-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .user-greeting h2 {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .user-greeting p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .header-pills {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-pill-btn {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-pill-btn:hover {
+            background: #fde68a;
+        }
+
+        .profile-avatar-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary-hover);
+            font-weight: 800;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .progress-summary-card {
+            background: linear-gradient(135deg, #065f46, #0f766e);
+            border-radius: 16px;
+            padding: 16px 20px;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .progress-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.22);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #34d399;
+            border-radius: 999px;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .search-filter-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-input-wrap {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .search-input-wrap svg {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 14px 10px 36px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border-light);
+            background: var(--bg-subtle);
+            font-size: 13px;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            background: #ffffff;
+        }
+
+        .filter-chips {
+            display: flex;
+            gap: 6px;
+        }
+
+        .chip-btn {
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--bg-muted);
+            color: var(--text-secondary);
+        }
+
+        .chip-btn.active {
+            background: var(--text-main);
+            color: #ffffff;
+        }
+
+        .dash-grid-scroll {
+            flex: 1;
+            padding: 20px 24px 32px;
+            overflow-y: auto;
+            background: var(--bg-subtle);
+        }
+
+        .sdg-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 14px;
+        }
+
+        @media (min-width: 640px) {
+            .sdg-grid {
+                grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+                gap: 16px;
+            }
+        }
+
+        .sdg-card {
+            border-radius: 16px;
+            padding: 16px;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 158px;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+
+        .sdg-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .sdg-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .sdg-num {
+            font-size: 24px;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .sdg-status-tag {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.24);
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .sdg-status-tag.unlocked {
+            background: #ffffff;
+            color: #065f46;
+        }
+
+        .sdg-icon-box {
+            margin: 10px 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.16);
+            border-radius: 10px;
+        }
+
+        .sdg-card-title {
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+
+        /* ==========================================================================
+           7. SCREEN 4: SDG DETAIL & LEARNING SCREEN
+           ========================================================================== */
+        .detail-hero {
+            padding: 24px;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .detail-nav-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .btn-back-glass {
+            padding: 8px 14px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.22);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-back-glass:hover {
+            background: rgba(0, 0, 0, 0.34);
+        }
+
+        .detail-goal-pill {
+            background: rgba(255, 255, 255, 0.22);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .detail-header-main {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .detail-large-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .detail-title {
+            font-size: 24px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .detail-tagline {
+            font-size: 14px;
+            opacity: 0.94;
+            margin-top: 4px;
+        }
+
+        .detail-body {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            background: var(--bg-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .info-card {
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .info-card h3 {
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-card p {
+            font-size: 14px;
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .stat-highlight {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: #dcfce7;
+            color: #15803d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .stat-text strong {
+            display: block;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #166534;
+            letter-spacing: 0.03em;
+        }
+
+        .stat-text span {
+            font-size: 14px;
+            font-weight: 600;
+            color: #14532d;
+        }
+
+        .targets-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .targets-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--text-main);
+        }
+
+        .target-bullet {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background: var(--bg-muted);
+            color: var(--text-main);
+            font-size: 11px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .detail-footer-cta {
+            padding: 16px 24px;
+            background: #ffffff;
+            border-top: 1px solid var(--border-light);
+        }
+
+        /* ==========================================================================
+           8. SCREEN 5: INTERACTIVE QUIZ SCREEN
+           ========================================================================== */
+        .quiz-header {
+            padding: 18px 24px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .quiz-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .quiz-counter {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .quiz-progress-track {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-muted);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .quiz-progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-body {
+            flex: 1;
+            padding: 24px;
+            background: var(--bg-subtle);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .quiz-q-card {
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .quiz-q-label {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary);
+            background: var(--primary-light);
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        .quiz-question-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.4;
+            margin-bottom: 20px;
+        }
+
+        .options-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            width: 100%;
+            padding: 15px 18px;
+            border-radius: 14px;
+            border: 2px solid var(--border-light);
+            background: #ffffff;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: var(--bg-subtle);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-btn.correct {
+            border-color: var(--success);
+            background: var(--success-bg);
+            color: #065f46;
+        }
+
+        .option-btn.incorrect {
+            border-color: var(--danger);
+            background: var(--danger-bg);
+            color: #991b1b;
+        }
+
+        .option-letter {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: var(--bg-muted);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .option-btn.correct .option-letter {
+            background: var(--success);
+            color: #ffffff;
+        }
+
+        .option-btn.incorrect .option-letter {
+            background: var(--danger);
+            color: #ffffff;
+        }
+
+        .feedback-banner {
+            margin-top: 16px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .feedback-banner.correct {
+            background: var(--success-bg);
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+
+        .feedback-banner.incorrect {
+            background: var(--danger-bg);
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        .quiz-results-box {
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: 20px;
+            padding: 32px 24px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .trophy-circle {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            background: #fef3c7;
+            color: #d97706;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ==========================================================================
+           9. MODALS & DRAWERS (Badges Vault Modal + FlutterFlow Build Guide)
+           ========================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-panel {
+            width: 100%;
+            max-width: 760px;
+            max-height: 88vh;
+            background: #ffffff;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
+        }
+
+        .modal-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #ffffff;
+        }
+
+        .modal-header h3 {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .btn-close-modal {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--bg-muted);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .modal-body {
+            padding: 20px 24px;
+            overflow-y: auto;
+            flex: 1;
+            background: var(--bg-subtle);
+        }
+
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 12px;
+        }
+
+        .badge-item {
+            background: #ffffff;
+            border: 1.5px solid var(--border-light);
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-item.locked {
+            opacity: 0.52;
+            filter: grayscale(100%);
+        }
+
+        .badge-emblem {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 16px;
+        }
+
+        .badge-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.25;
+        }
+
+        .badge-state {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--bg-muted);
+            color: var(--text-muted);
+        }
+
+        .badge-item:not(.locked) .badge-state {
+            background: var(--primary-light);
+            color: var(--primary-hover);
+        }
+
+        /* FlutterFlow Blueprint Specific Styling */
+        .ff-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 12px 24px 0;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-light);
+            overflow-x: auto;
+        }
+
+        .ff-tab {
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+            border-bottom: 2.5px solid transparent;
+            white-space: nowrap;
+        }
+
+        .ff-tab.active {
+            color: var(--ff-blue);
+            border-bottom-color: var(--ff-blue);
+        }
+
+        .ff-block {
+            background: #0f172a;
+            color: #e2e8f0;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 14px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .ff-block-title {
+            color: #38bdf8;
+            font-weight: 700;
+            margin-bottom: 6px;
+            display: block;
+            font-family: var(--font-sans);
+            font-size: 13px;
+        }
+
+        .ff-tag {
+            display: inline-block;
+            background: #1e293b;
+            color: #34d399;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            margin-bottom: 6px;
+        }
+
+        /* Toast Banner */
+        .toast-banner {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #0f172a;
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+            z-index: 80;
+            transition: transform 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #334155;
+        }
+
+        .toast-banner.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==========================================================================
+         TOP BAR: App Identity & FlutterFlow Blueprint Trigger
+         ========================================================================== -->
+    <header class="top-bar">
+        <div class="brand-wrap">
+            <div class="brand-logo" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+            </div>
+            <div>
+                <div class="brand-title">GlobalGoals Academy</div>
+                <div class="brand-sub">Offline UN SDG Interactive App &amp; FlutterFlow Spec</div>
+            </div>
+        </div>
+
+        <div class="top-controls">
+            <button type="button" id="btn-open-ff-guide" class="btn-ff">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="16 18 22 12 16 6"></polyline>
+                    <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+                <span>FlutterFlow Build Guide</span>
+            </button>
+            <button type="button" id="btn-reset-all" class="btn-reset-demo" title="Reset progress & sign out">Reset App</button>
+        </div>
+    </header>
+
+    <!-- ==========================================================================
+         MAIN APP CONTAINER
+         ========================================================================== -->
+    <div class="app-workspace">
+        <main class="app-shell">
+
+            <!-- 1. START / SPLASH SCREEN -->
+            <section id="screen-splash" class="screen splash-screen">
+                <div class="splash-badge">17 UN SUSTAINABLE DEVELOPMENT GOALS</div>
+
+                <div class="splash-hero">
+                    <div class="sdg-wheel-wrap">
+                        <!-- Custom Multi-Color SDG Wheel SVG -->
+                        <svg class="sdg-wheel-svg" viewBox="0 0 100 100" aria-label="UN SDG Wheel">
+                            <circle cx="50" cy="50" r="38" fill="none" stroke="#E5243B" stroke-width="14" stroke-dasharray="14 225" stroke-dashoffset="0"/>
+                            <circle cx="50" cy="50" r="38" fill="none" stroke="#DDA63A" stroke-width="14" stroke-dasharray="14 225" stroke-dashoffset="-14"/>
+                            <circle cx="50" cy="50" r="38" fill="none" stroke="#4C9F38" stroke-width="14" stroke-dasharray="14 225" stroke-dashoffset="-28"/>
+                            <circle cx="50" cy="50" r="38" fill="none" stroke="#C5192D" stroke-width="14" stroke-dasharray="14 225" stroke-dashoffset="-42"/>
+                            <circle cx="50" cy="50" r="38" fill="none" stroke="#FF3A21" stroke-width="14" stroke-dasharray="14 225" stroke-dashoffset="-56"/>
+                            <circle cx="50" cy="50" r="38" fill="none" stroke="#26BDE2" stroke-width="14" stroke-dasharray="14 225" stroke-dashoffset="-70"/>
+                            <circle cx="50" cy="50" r="38" fill="none" stroke="#FCC30B" stroke-width="14" stroke-dasharray="14 225" stroke-dashoffset="-84"/>
+                            <circle cx="50" cy="50" r="38" fill="none" stroke="#A21942" stroke-width="14" stroke-dasharray="14 225" stroke-dashoffset="-98"/>
+                            <circle cx="50" cy="50" r="38" fill="none" stroke="#FD6925" stroke-width="14" stroke-dasharray="14 225" stroke-dashoffset="-112"/>
+                            <circle cx="50" cy="50" r="38" fill="none" stroke="#DD1367" stroke-width="14" stroke-dasharray="14 225" stroke-dashoffset="-126"/>
+                            <circle cx="50" cy="50" r="38" fill="none" stroke="#FD9D24" stroke-width="14" stroke-dasharray="14 225" stroke-dashoffset="-140"/>
+                            <circle cx="50" cy="50" r="38" fill="none" stroke="#BF8B2E" stroke-width="14" stroke-dasharray="14 225" stroke-dashoffset="-154"/>
+                            <circle cx="50" cy="50" r="38" fill="none" stroke="#3F7E44" stroke-width="14" stroke-dasharray="14 225" stroke-dashoffset="-168"/>
+                            <circle cx="50" cy="50" r="38" fill="none" stroke="#0A97D9" stroke-width="14" stroke-dasharray="14 225" stroke-dashoffset="-182"/>
+                            <circle cx="50" cy="50" r="38" fill="none" stroke="#56C02B" stroke-width="14" stroke-dasharray="14 225" stroke-dashoffset="-196"/>
+                            <circle cx="50" cy="50" r="38" fill="none" stroke="#00689D" stroke-width="14" stroke-dasharray="14 225" stroke-dashoffset="-210"/>
+                            <circle cx="50" cy="50" r="38" fill="none" stroke="#19486A" stroke-width="14" stroke-dasharray="15 225" stroke-dashoffset="-224"/>
+                        </svg>
+                    </div>
+                    <h1 class="splash-title">Master the Global Goals</h1>
+                    <p class="splash-desc">Explore all 17 United Nations Sustainable Development Goals, learn key 2030 targets, and pass interactive quizzes to unlock every badge.</p>
+                </div>
+
+                <div class="splash-actions">
+                    <button type="button" id="btn-get-started" class="btn-cta-white">
+                        <span>Get Started</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 2. SIGN-IN / SIGN-UP SCREEN -->
+            <section id="screen-auth" class="screen auth-screen hidden">
+                <div class="auth-card">
+                    <div class="auth-top-row">
+                        <button type="button" id="btn-auth-back" class="btn-icon-back" aria-label="Back to Start">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="19" y1="12" x2="5" y2="12"></line>
+                                <polyline points="12 19 5 12 12 5"></polyline>
+                            </svg>
+                        </button>
+                        <span style="font-size:12px; font-weight:700; color:#64748b;">LEARNER ACCOUNT</span>
+                    </div>
+
+                    <div>
+                        <h2 id="auth-heading" style="font-size:24px; font-weight:800;">Welcome Back</h2>
+                        <p id="auth-subtext" style="font-size:14px; color:#64748b; margin-top:4px;">Sign in to save your SDG badges and quiz scores locally.</p>
+                    </div>
+
+                    <div class="auth-tabs">
+                        <button type="button" id="tab-signin" class="auth-tab-btn active">Sign In</button>
+                        <button type="button" id="tab-signup" class="auth-tab-btn">Create Account</button>
+                    </div>
+
+                    <form id="auth-form" style="display:flex; flex-direction:column; gap:14px;">
+                        <div id="signup-name-group" class="form-group hidden">
+                            <label class="form-label" for="input-name">Full Name</label>
+                            <input type="text" id="input-name" class="form-input" placeholder="Alex Rivera">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="input-email">Email Address</label>
+                            <input type="email" id="input-email" class="form-input" placeholder="learner@globalgoals.org" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="input-password">Password</label>
+                            <input type="password" id="input-password" class="form-input" placeholder="••••••••" required>
+                        </div>
+
+                        <button type="submit" id="btn-auth-submit" class="btn-primary">
+                            <span>Sign In &amp; Continue</span>
+                        </button>
+                    </form>
+
+                    <div class="auth-secondary-actions">
+                        <button type="button" id="btn-demo-fill" class="btn-outline">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                            </svg>
+                            <span>Demo Quick-Fill</span>
+                        </button>
+                        <button type="button" id="btn-guest-mode" class="btn-outline">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            <span>Guest Mode</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. SDG SELECTION DASHBOARD SCREEN -->
+            <section id="screen-dashboard" class="screen hidden">
+                <div class="dash-header">
+                    <div class="dash-user-row">
+                        <div class="user-greeting">
+                            <h2 id="dash-welcome-title">Choose an SDG to Learn</h2>
+                            <p id="dash-user-subtitle">Signed in as Guest Learner</p>
+                        </div>
+                        <div class="header-pills">
+                            <button type="button" id="btn-open-badges" class="badge-pill-btn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="8" r="7"></circle>
+                                    <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+                                </svg>
+                                <span id="badge-counter-text">0 / 17 Badges</span>
+                            </button>
+                            <button type="button" id="btn-profile-switch" class="profile-avatar-btn" title="Switch Account">GL</button>
+                        </div>
+                    </div>
+
+                    <!-- Overall Progress Tracker -->
+                    <div class="progress-summary-card">
+                        <div class="progress-top">
+                            <span>Overall SDG Mastery Progress</span>
+                            <span id="overall-progress-pct">0% (0 of 17 Completed)</span>
+                        </div>
+                        <div class="progress-track">
+                            <div id="overall-progress-fill" class="progress-fill"></div>
+                        </div>
+                    </div>
+
+                    <!-- Search & Filter -->
+                    <div class="search-filter-row">
+                        <div class="search-input-wrap">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="text" id="sdg-search-input" class="search-input" placeholder="Search by goal number, title, or topic...">
+                        </div>
+                        <div class="filter-chips">
+                            <button type="button" class="chip-btn active" data-filter="all">All (17)</button>
+                            <button type="button" class="chip-btn" data-filter="unlocked">Unlocked</button>
+                            <button type="button" class="chip-btn" data-filter="remaining">Remaining</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 17 Official UN SDGs Responsive Grid -->
+                <div class="dash-grid-scroll">
+                    <div id="sdg-cards-grid" class="sdg-grid"></div>
+                </div>
+            </section>
+
+            <!-- 4. SDG DETAIL & INFO SCREEN -->
+            <section id="screen-detail" class="screen hidden">
+                <div id="detail-hero-banner" class="detail-hero">
+                    <div class="detail-nav-row">
+                        <button type="button" id="btn-detail-back" class="btn-back-glass">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="19" y1="12" x2="5" y2="12"></line>
+                                <polyline points="12 19 5 12 12 5"></polyline>
+                            </svg>
+                            <span>All Goals</span>
+                        </button>
+                        <span id="detail-goal-number" class="detail-goal-pill">GOAL 1</span>
+                    </div>
+
+                    <div class="detail-header-main">
+                        <div id="detail-hero-icon" class="detail-large-icon"></div>
+                        <div>
+                            <h2 id="detail-goal-title" class="detail-title">No Poverty</h2>
+                            <p id="detail-goal-tagline" class="detail-tagline">End poverty in all its forms everywhere.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-body">
+                    <div class="info-card">
+                        <h3>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                            <span>Why This Goal Matters</span>
+                        </h3>
+                        <p id="detail-description"></p>
+                    </div>
+
+                    <div class="stat-highlight">
+                        <div class="stat-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="20" x2="18" y2="10"></line>
+                                <line x1="12" y1="20" x2="12" y2="4"></line>
+                                <line x1="6" y1="20" x2="6" y2="14"></line>
+                            </svg>
+                        </div>
+                        <div class="stat-text">
+                            <strong>Real-World Impact Fact</strong>
+                            <span id="detail-impact-stat"></span>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <h3>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <circle cx="12" cy="12" r="6"></circle>
+                                <circle cx="12" cy="12" r="2"></circle>
+                            </svg>
+                            <span>Key 2030 UN Targets</span>
+                        </h3>
+                        <ul id="detail-targets-list" class="targets-list"></ul>
+                    </div>
+                </div>
+
+                <div class="detail-footer-cta">
+                    <button type="button" id="btn-start-quiz" class="btn-primary">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 11l3 3L22 4"></path>
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                        </svg>
+                        <span id="btn-start-quiz-label">Take Quiz to Unlock Badge</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 5. INTERACTIVE QUIZ SCREEN -->
+            <section id="screen-quiz" class="screen hidden">
+                <div class="quiz-header">
+                    <div class="quiz-top-bar">
+                        <button type="button" id="btn-quiz-exit" class="btn-icon-back" aria-label="Back to Lesson">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                        <span id="quiz-goal-header" style="font-size:14px; font-weight:800;">Goal 1 Quiz</span>
+                        <span id="quiz-step-counter" class="quiz-counter">Question 1 of 3</span>
+                    </div>
+                    <div class="quiz-progress-track">
+                        <div id="quiz-progress-fill" class="quiz-progress-fill" style="width:33.3%;"></div>
+                    </div>
+                </div>
+
+                <div class="quiz-body">
+                    <!-- Active Question View -->
+                    <div id="quiz-active-view" class="quiz-q-card">
+                        <span id="quiz-q-badge" class="quiz-q-label">Question 1 of 3</span>
+                        <h3 id="quiz-question-text" class="quiz-question-text"></h3>
+
+                        <div id="quiz-options-container" class="options-stack"></div>
+
+                        <div id="quiz-feedback-banner" class="feedback-banner hidden">
+                            <strong id="feedback-title"></strong>
+                            <span id="feedback-explanation"></span>
+                        </div>
+
+                        <div id="quiz-next-wrap" class="hidden" style="margin-top:18px;">
+                            <button type="button" id="btn-quiz-next" class="btn-primary">
+                                <span id="btn-quiz-next-text">Next Question</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    <polyline points="12 5 19 12 12 19"></polyline>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quiz Results View -->
+                    <div id="quiz-results-view" class="quiz-results-box hidden">
+                        <div class="trophy-circle">
+                            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                                <path d="M4 22h16"></path>
+                                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                            </svg>
+                        </div>
+                        <h3 id="results-headline" style="font-size:22px; font-weight:800;">Quiz Complete!</h3>
+                        <p id="results-summary" style="font-size:14px; color:#475569; max-width:380px;"></p>
+
+                        <div style="width:100%; max-width:320px; display:flex; flex-direction:column; gap:10px; margin-top:8px;">
+                            <button type="button" id="btn-results-dashboard" class="btn-primary">Back to All 17 SDGs</button>
+                            <button type="button" id="btn-results-retry" class="btn-outline">Retake Quiz</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL 1: UNLOCKABLE BADGES & PROFILE VAULT
+         ========================================================================== -->
+    <div id="modal-badges" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="badges-modal-title">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <div>
+                    <h3 id="badges-modal-title">SDG Badge Vault (17 Total)</h3>
+                    <p id="badges-modal-sub" style="font-size:12px; color:#64748b;">Pass any goal's quiz (2/3 or higher) to unlock its official badge.</p>
+                </div>
+                <button type="button" id="btn-close-badges" class="btn-close-modal" aria-label="Close">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="badges-vault-grid" class="badges-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL 2: FLUTTERFLOW BUILD GUIDE (Firestore, App State, Widget Tree & Actions)
+         ========================================================================== -->
+    <div id="modal-ff" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ff-modal-title">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <div>
+                    <h3 id="ff-modal-title">FlutterFlow Replication Blueprint</h3>
+                    <p style="font-size:12px; color:#64748b;">Exact schema, state variables &amp; action flows to build this app in FlutterFlow.</p>
+                </div>
+                <button type="button" id="btn-close-ff" class="btn-close-modal" aria-label="Close">✕</button>
+            </div>
+
+            <div class="ff-tabs">
+                <button type="button" class="ff-tab active" data-ff-tab="widgets">1. Widget Trees</button>
+                <button type="button" class="ff-tab" data-ff-tab="firestore">2. Firestore Schema</button>
+                <button type="button" class="ff-tab" data-ff-tab="state">3. Page/App State</button>
+                <button type="button" class="ff-tab" data-ff-tab="actions">4. Action Workflows</button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Tab 1: Widget Trees -->
+                <div id="ff-panel-widgets" class="ff-panel">
+                    <div class="ff-block">
+                        <span class="ff-block-title">Page 1: SplashPage</span>
+                        Column (MainAxis: SpaceBetween, Padding: 24)<br>
+                        ├─ Container (Pill Badge: "17 UN GOALS")<br>
+                        ├─ Column (Center Hero)<br>
+                        │  ├─ Container (120x120, BorderRadius: 32, Glass Fill) → Image/SVG Wheel<br>
+                        │  ├─ Text ("Master the Global Goals", DisplayMedium)<br>
+                        │  └─ Text (Subtitle, BodyMedium)<br>
+                        └─ FFButton ("Get Started" → Navigate to AuthPage)
+                    </div>
+                    <div class="ff-block">
+                        <span class="ff-block-title">Page 2: AuthPage</span>
+                        Scaffold → Column (Padding: 24)<br>
+                        ├─ TabBar (Tab 1: "Sign In", Tab 2: "Create Account")<br>
+                        ├─ TextField (Email, Keyboard: EmailAddress)<br>
+                        ├─ TextField (Password, ObscureText: True)<br>
+                        ├─ FFButton ("Sign In" → Firebase Auth Login → Navigate DashboardPage)<br>
+                        └─ FFButton ("Guest Mode" → Set AppState.isGuest = True → DashboardPage)
+                    </div>
+                    <div class="ff-block">
+                        <span class="ff-block-title">Page 3: DashboardPage (17 SDGs Grid)</span>
+                        Scaffold → Column<br>
+                        ├─ ProgressSummaryCard (LinearPercentIndicator bound to unlockedBadges.length / 17)<br>
+                        ├─ TextField (Search Filter bound to Simple Search action)<br>
+                        └─ Expanded → GridView (CrossAxisCount: 2 on Mobile / 4 on Tablet)<br>
+                           └─ SDGCardComponent (Background: sdg.hexColor, Icon, Number, Title)
+                    </div>
+                    <div class="ff-block">
+                        <span class="ff-block-title">Page 4 &amp; 5: DetailPage &amp; QuizPage</span>
+                        DetailPage: Header Container (Color: selectedSDG.hexColor) + ListView (Description, Impact Stat Card, Targets ListView) + Sticky Bottom FFButton ("Take Quiz").<br><br>
+                        QuizPage: ConditionalBuilder (isQuizFinished == false → QuestionCard + ListView of 3 OptionContainers; true → TrophyResultsCard).
+                    </div>
+                </div>
+
+                <!-- Tab 2: Firestore Collections -->
+                <div id="ff-panel-firestore" class="ff-panel hidden">
+                    <div class="ff-block">
+                        <span class="ff-block-title">Collection: users</span>
+                        <span class="ff-tag">Firebase Auth Linked</span><br>
+                        • uid: String<br>
+                        • email: String<br>
+                        • display_name: String<br>
+                        • unlocked_sdg_ids: List&lt;Integer&gt; (Stores [1, 4, 13] when quizzes passed)<br>
+                        • total_points: Integer
+                    </div>
+                    <div class="ff-block">
+                        <span class="ff-block-title">Collection: sdgs (17 Documents)</span>
+                        <span class="ff-tag">Read-Only Content</span><br>
+                        • goal_number: Integer (1 to 17)<br>
+                        • title: String (e.g., "Climate Action")<br>
+                        • tagline: String<br>
+                        • description: String<br>
+                        • impact_stat: String<br>
+                        • hex_color: String (e.g., "#3F7E44")<br>
+                        • targets: List&lt;String&gt; (3 items)
+                    </div>
+                    <div class="ff-block">
+                        <span class="ff-block-title">Subcollection: sdgs/{sdg_id}/questions (3 Docs per SDG)</span>
+                        <span class="ff-tag">Quiz Bank</span><br>
+                        • question_text: String<br>
+                        • options: List&lt;String&gt; (3 choices)<br>
+                        • correct_index: Integer (0, 1, or 2)<br>
+                        • explanation: String
+                    </div>
+                </div>
+
+                <!-- Tab 3: Page/App State -->
+                <div id="ff-panel-state" class="ff-panel hidden">
+                    <div class="ff-block">
+                        <span class="ff-block-title">App State Variables (Persisted Locally)</span>
+                        • unlockedBadges: List&lt;Integer&gt; (Persisted: ON, Default: [])<br>
+                        • learnerName: String (Persisted: ON, Default: "Guest Learner")<br>
+                        • selectedSdgRef: DocumentReference (sdgs)
+                    </div>
+                    <div class="ff-block">
+                        <span class="ff-block-title">QuizPage Local Page State Variables</span>
+                        • currentQuestionIndex: Integer (Default: 0)<br>
+                        • selectedOptionIndex: Integer (Default: -1)<br>
+                        • hasAnswered: Boolean (Default: false)<br>
+                        • quizScore: Integer (Default: 0)<br>
+                        • isQuizCompleted: Boolean (Default: false)
+                    </div>
+                </div>
+
+                <!-- Tab 4: Action Workflows -->
+                <div id="ff-panel-actions" class="ff-panel hidden">
+                    <div class="ff-block">
+                        <span class="ff-block-title">Action Flow A: Quiz Option Tap (Critical for UI Update)</span>
+                        1. Conditional Check: If <code>hasAnswered == false</code><br>
+                        2. Update Page State (Rebuild Current Page: ON):<br>
+                           • Set <code>selectedOptionIndex</code> = current item index<br>
+                           • Set <code>hasAnswered</code> = true<br>
+                        3. Conditional Check: If <code>selectedOptionIndex == currentQuestion.correct_index</code><br>
+                           • True Branch: Increment <code>quizScore</code> by 1
+                    </div>
+                    <div class="ff-block">
+                        <span class="ff-block-title">Action Flow B: Next Question &amp; Badge Unlock</span>
+                        1. Conditional Check: If <code>currentQuestionIndex &lt; 2</code><br>
+                           • True: Increment <code>currentQuestionIndex</code> + 1, reset <code>hasAnswered = false</code>, <code>selectedOptionIndex = -1</code>.<br>
+                           • False: Set <code>isQuizCompleted = true</code>.<br>
+                        2. If <code>quizScore &gt;= 2</code>:<br>
+                           • Update App State: Add <code>selectedSDG.goal_number</code> to <code>unlockedBadges</code> (Unique).<br>
+                           • Firestore Update (if logged in): ArrayUnion goal_number to <code>users.unlocked_sdg_ids</code>.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-banner" class="toast-banner" role="status" aria-live="polite">
+        <span id="toast-text">Notification</span>
+    </div>
+
+    <!-- ==========================================================================
+         SELF-CONTAINED APPLICATION DATA & VANILLA JAVASCRIPT LOGIC
+         ========================================================================== -->
+    <script>
+        (function () {
+            "use strict";
+
+            /* ----------------------------------------------------------------------
+               1. INLINE SVG ICON LIBRARY (Zero External Icon Font Dependencies)
+               ---------------------------------------------------------------------- */
+            const ICONS = {
+                1: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+                2: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>',
+                3: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+                4: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+                5: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="5"/><line x1="12" y1="13" x2="12" y2="21"/><line x1="9" y1="18" x2="15" y2="18"/></svg>',
+                6: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
+                7: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>',
+                8: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
+                9: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+                10: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>',
+                11: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="9" y1="22" x2="9" y2="18"/><line x1="15" y1="22" x2="15" y2="18"/><line x1="8" y1="6" x2="8.01" y2="6"/><line x1="16" y1="6" x2="16.01" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/></svg>',
+                12: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+                13: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+                14: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>',
+                15: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22v-9"/><path d="M12 13C7 13 4 9 4 5c4 0 8 3 8 8z"/><path d="M12 13c5 0 8-4 8-8-4 0-8 3-8 8z"/></svg>',
+                16: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+                17: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>'
+            };
+
+            /* ----------------------------------------------------------------------
+               2. COMPLETE 17 UN SDGs DATASET (Official Colors, Info, Targets & 3 Qs each)
+               ---------------------------------------------------------------------- */
+            const SDGS_DATA = [
+                {
+                    id: 1,
+                    title: "No Poverty",
+                    color: "#E5243B",
+                    tagline: "End poverty in all its forms everywhere.",
+                    description: "Eradicating extreme poverty for all people everywhere is the foundational global challenge. Poverty goes beyond lack of income to include hunger, limited access to education, social discrimination, and exclusion from decision-making.",
+                    impactStat: "Over 700 million people globally still live in extreme poverty on less than $2.15 a day.",
+                    targets: [
+                        "Eradicate extreme poverty for all people everywhere by 2030.",
+                        "Implement nationally appropriate social protection systems for the poor and vulnerable.",
+                        "Ensure equal rights to economic resources, basic services, and property ownership."
+                    ],
+                    questions: [
+                        {
+                            q: "What is the primary aim of UN Sustainable Development Goal 1?",
+                            options: ["End poverty in all its forms everywhere", "Eliminate all international taxes", "Build megacities in rural areas"],
+                            correct: 0,
+                            explanation: "SDG 1 aims to eradicate extreme poverty and ensure social protection for all people everywhere."
+                        },
+                        {
+                            q: "Which of the following is considered a dimension of multidimensional poverty?",
+                            options: ["Lack of access to healthcare and education", "Owning fewer than two cars", "Living outside a capital city"],
+                            correct: 0,
+                            explanation: "Poverty includes deprivation in health, education, clean water, and living standards—not just income."
+                        },
+                        {
+                            q: "How do social protection systems help achieve SDG 1?",
+                            options: ["They provide safety nets during economic shocks and illness", "They restrict international trade", "They replace local farming"],
+                            correct: 0,
+                            explanation: "Social protection floors prevent vulnerable families from falling deeper into poverty during crises."
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    title: "Zero Hunger",
+                    color: "#DDA63A",
+                    tagline: "End hunger, achieve food security and improved nutrition, and promote sustainable agriculture.",
+                    description: "A profound change of the global food and agriculture system is needed if we are to nourish the hundreds of millions of people who are hungry today and the additional 2 billion people expected by 2050.",
+                    impactStat: "Roughly 1 in 11 people worldwide face chronic hunger, while one-third of all food produced is wasted.",
+                    targets: [
+                        "End hunger and ensure access by all people to safe, nutritious, and sufficient food year-round.",
+                        "End all forms of malnutrition, including stunting and wasting in children under 5.",
+                        "Double the agricultural productivity and incomes of small-scale food producers."
+                    ],
+                    questions: [
+                        {
+                            q: "Besides ending hunger, what farming approach does SDG 2 promote?",
+                            options: ["Sustainable and resilient agriculture", "Single-crop chemical farming only", "Eliminating small-scale family farms"],
+                            correct: 0,
+                            explanation: "SDG 2 promotes sustainable agriculture that maintains ecosystems and strengthens climate resilience."
+                        },
+                        {
+                            q: "Which group does Target 2.3 specifically aim to double the productivity and income of?",
+                            options: ["Small-scale food producers and family farmers", "Luxury restaurant chains", "Chemical fertilizer exporters"],
+                            correct: 0,
+                            explanation: "Supporting small-scale farmers directly boosts local food security and rural livelihoods."
+                        },
+                        {
+                            q: "What is a major contributor to global food insecurity that individuals can help reduce?",
+                            options: ["Household and retail food waste", "Eating seasonal vegetables", "Composting organic scraps"],
+                            correct: 0,
+                            explanation: "Roughly one-third of all food produced globally is lost or wasted each year."
+                        }
+                    ]
+                },
+                {
+                    id: 3,
+                    title: "Good Health and Well-Being",
+                    color: "#4C9F38",
+                    tagline: "Ensure healthy lives and promote well-being for all at all ages.",
+                    description: "Ensuring healthy lives and promoting well-being at all ages is essential to sustainable development. Major progress has been made in increasing life expectancy and reducing maternal and child mortality, yet universal health coverage remains critical.",
+                    impactStat: "Vaccines prevent 3.5 to 5 million deaths every year from diseases like diphtheria, tetanus, and measles.",
+                    targets: [
+                        "Reduce the global maternal mortality ratio to less than 70 per 100,000 live births.",
+                        "End preventable deaths of newborns and children under 5 years of age.",
+                        "Achieve universal health coverage, including access to safe, effective, and affordable vaccines."
+                    ],
+                    questions: [
+                        {
+                            q: "What does Universal Health Coverage (Target 3.8) ensure?",
+                            options: ["Everyone receives quality health services without financial hardship", "Only emergency surgeries are covered", "Healthcare is available only in cities"],
+                            correct: 0,
+                            explanation: "Universal Health Coverage ensures all people can access needed health services without falling into poverty."
+                        },
+                        {
+                            q: "Which infectious epidemics does Target 3.3 specifically seek to end by 2030?",
+                            options: ["AIDS, tuberculosis, malaria, and neglected tropical diseases", "Only seasonal allergies", "Minor sports injuries"],
+                            correct: 0,
+                            explanation: "Target 3.3 commits nations to ending the epidemics of AIDS, TB, malaria, and water-borne diseases."
+                        },
+                        {
+                            q: "SDG 3 covers physical health as well as which other crucial aspect of well-being?",
+                            options: ["Mental health and road traffic safety", "Luxury spa tourism", "Professional sports sponsorships"],
+                            correct: 0,
+                            explanation: "SDG 3 explicitly includes promoting mental health, well-being, and halving global road traffic deaths."
+                        }
+                    ]
+                },
+                {
+                    id: 4,
+                    title: "Quality Education",
+                    color: "#C5192D",
+                    tagline: "Ensure inclusive and equitable quality education and promote lifelong learning opportunities for all.",
+                    description: "Education enables upward socioeconomic mobility and is a key to escaping poverty. Quality education equips learners with the literacy, numeracy, digital, and sustainable development skills needed to thrive.",
+                    impactStat: "Over 250 million children and youth worldwide remain out of school, largely due to poverty and conflict.",
+                    targets: [
+                        "Ensure that all girls and boys complete free, equitable, and quality primary and secondary education.",
+                        "Eliminate gender disparities in education and ensure equal access for vulnerable populations.",
+                        "Substantially increase the supply of qualified teachers through international cooperation."
+                    ],
+                    questions: [
+                        {
+                            q: "Approximately how many children and youth worldwide are still out of school?",
+                            options: ["Over 250 million", "Around 5 million", "Fewer than 1 million"],
+                            correct: 0,
+                            explanation: "More than 250 million children and adolescents lack access to basic schooling globally."
+                        },
+                        {
+                            q: "What does Target 4.1 guarantee for all girls and boys by 2030?",
+                            options: ["Free, equitable, and quality primary and secondary education", "Free private boarding schools", "Mandatory online-only classes"],
+                            correct: 0,
+                            explanation: "Target 4.1 calls for universal completion of free, equitable primary and secondary schooling."
+                        },
+                        {
+                            q: "Beyond childhood schooling, what else does SDG 4 promote?",
+                            options: ["Lifelong learning opportunities for all adults and youth", "Eliminating vocational training", "Replacing libraries with shopping centers"],
+                            correct: 0,
+                            explanation: "SDG 4 emphasizes technical, vocational, university, and lifelong learning opportunities."
+                        }
+                    ]
+                },
+                {
+                    id: 5,
+                    title: "Gender Equality",
+                    color: "#FF3A21",
+                    tagline: "Achieve gender equality and empower all women and girls.",
+                    description: "Gender equality is not only a fundamental human right, but a necessary foundation for a peaceful, prosperous, and sustainable world. Providing women and girls with equal access to education, health care, decent work, and representation fuels sustainable economies.",
+                    impactStat: "Women hold only around 27% of seats in national parliaments worldwide despite making up half the population.",
+                    targets: [
+                        "End all forms of discrimination against all women and girls everywhere.",
+                        "Recognize and value unpaid care and domestic work through public services and shared responsibility.",
+                        "Ensure women's full and effective participation and equal opportunities for leadership at all levels."
+                    ],
+                    questions: [
+                        {
+                            q: "Why is Gender Equality (SDG 5) considered a multiplier for all other SDGs?",
+                            options: ["Empowering women boosts economic growth, health, and education outcomes", "It reduces global internet usage", "It only affects corporate boardrooms"],
+                            correct: 0,
+                            explanation: "When women and girls have equal rights and opportunities, entire communities experience higher health and economic gains."
+                        },
+                        {
+                            q: "How does Target 5.4 address unpaid care and domestic work?",
+                            options: ["Through public services, infrastructure, and shared household responsibility", "By banning all domestic work", "By ignoring household labor"],
+                            correct: 0,
+                            explanation: "Target 5.4 calls for recognizing and valuing unpaid care work through supportive policies and shared responsibility."
+                        },
+                        {
+                            q: "What does Target 5.5 seek to ensure in political and economic life?",
+                            options: ["Equal opportunities for women in leadership and decision-making", "Restricting women from tech roles", "Separating voting booths by income"],
+                            correct: 0,
+                            explanation: "Target 5.5 ensures women's full participation and equal leadership opportunities at every level."
+                        }
+                    ]
+                },
+                {
+                    id: 6,
+                    title: "Clean Water and Sanitation",
+                    color: "#26BDE2",
+                    tagline: "Ensure availability and sustainable management of water and sanitation for all.",
+                    description: "Clean, accessible water for all is an essential part of the world we want to live in. Water scarcity, poor water quality, and inadequate sanitation negatively impact food security, livelihood choices, and educational opportunities.",
+                    impactStat: "2.2 billion people still lack safely managed drinking water services at home.",
+                    targets: [
+                        "Achieve universal and equitable access to safe and affordable drinking water for all.",
+                        "Improve water quality by reducing pollution, eliminating dumping, and halving untreated wastewater.",
+                        "Protect and restore water-related ecosystems, including mountains, wetlands, and rivers."
+                    ],
+                    questions: [
+                        {
+                            q: "Roughly how many people worldwide still lack safely managed drinking water?",
+                            options: ["2.2 billion people", "50 million people", "10 million people"],
+                            correct: 0,
+                            explanation: "Over 2.2 billion people globally do not have safely managed drinking water services."
+                        },
+                        {
+                            q: "How does Target 6.3 aim to improve global water quality?",
+                            options: ["Reducing pollution and halving the proportion of untreated wastewater", "Dumping industrial waste into deep oceans", "Draining natural wetlands"],
+                            correct: 0,
+                            explanation: "Target 6.3 focuses on cutting pollution, halting hazardous chemical dumping, and increasing water recycling."
+                        },
+                        {
+                            q: "Which natural ecosystems are highlighted for protection under Target 6.6?",
+                            options: ["Wetlands, rivers, aquifers, and lakes", "Desert sand dunes only", "Artificial concrete canals"],
+                            correct: 0,
+                            explanation: "Healthy wetlands, rivers, and aquifers naturally filter water and sustain biodiversity."
+                        }
+                    ]
+                },
+                {
+                    id: 7,
+                    title: "Affordable and Clean Energy",
+                    color: "#FCC30B",
+                    tagline: "Ensure access to affordable, reliable, sustainable and modern energy for all.",
+                    description: "Energy is central to nearly every major challenge and opportunity the world faces today—from jobs and security to climate change and food production. Transitioning to solar, wind, and thermal power is essential for a low-carbon future.",
+                    impactStat: "Energy production and use account for roughly 73% of global greenhouse gas emissions.",
+                    targets: [
+                        "Ensure universal access to affordable, reliable, and modern energy services.",
+                        "Increase substantially the share of renewable energy in the global energy mix.",
+                        "Double the global rate of improvement in energy efficiency by 2030."
+                    ],
+                    questions: [
+                        {
+                            q: "Which of the following is a clean renewable energy source promoted by SDG 7?",
+                            options: ["Solar and wind power", "Unfiltered coal combustion", "Diesel generators"],
+                            correct: 0,
+                            explanation: "Solar, wind, hydro, and geothermal sources generate electricity without ongoing carbon emissions."
+                        },
+                        {
+                            q: "What does Target 7.3 aim to double by 2030?",
+                            options: ["The global rate of improvement in energy efficiency", "The price of household electricity", "Coal mining subsidies"],
+                            correct: 0,
+                            explanation: "Doubling energy efficiency means getting more output using less energy across buildings, transport, and industry."
+                        },
+                        {
+                            q: "Why is clean cooking fuel also an important part of SDG 7?",
+                            options: ["Open wood/kerosene fires cause severe indoor air pollution and deforestation", "It makes food taste spicier", "It uses more fossil fuels"],
+                            correct: 0,
+                            explanation: "Clean cooking technologies protect families from toxic indoor smoke and reduce deforestation."
+                        }
+                    ]
+                },
+                {
+                    id: 8,
+                    title: "Decent Work and Economic Growth",
+                    color: "#A21942",
+                    tagline: "Promote sustained, inclusive and sustainable economic growth, full and productive employment and decent work for all.",
+                    description: "Sustainable economic growth requires societies to create conditions that allow people to have quality jobs that stimulate the economy while not harming the environment.",
+                    impactStat: "Globally, roughly 1 in 5 young people are not in employment, education, or training (NEET).",
+                    targets: [
+                        "Achieve higher levels of economic productivity through diversification and technological upgrading.",
+                        "Achieve full and productive employment and decent work for all women and men, including youth and persons with disabilities.",
+                        "Take immediate measures to eradicate forced labor, end modern slavery, and eliminate child labor."
+                    ],
+                    questions: [
+                        {
+                            q: "What does 'Decent Work' under SDG 8 require?",
+                            options: ["Fair income, safe working conditions, and equal pay for equal work", "Working 80 hours a week without breaks", "Eliminating workplace safety laws"],
+                            correct: 0,
+                            explanation: "Decent work combines productive employment with fair wages, safety, social protection, and worker rights."
+                        },
+                        {
+                            q: "What does Target 8.4 encourage regarding economic growth and the environment?",
+                            options: ["Decoupling economic growth from environmental degradation", "Increasing plastic waste per dollar earned", "Depleting non-renewable minerals faster"],
+                            correct: 0,
+                            explanation: "Resource efficiency allows economies to prosper without destroying ecosystems."
+                        },
+                        {
+                            q: "Which harmful labor practices does Target 8.7 seek to eradicate completely?",
+                            options: ["Forced labor, modern slavery, and child labor", "Paid internships", "Remote software engineering"],
+                            correct: 0,
+                            explanation: "Target 8.7 calls for immediate action to eliminate forced labor, human trafficking, and all forms of child labor."
+                        }
+                    ]
+                },
+                {
+                    id: 9,
+                    title: "Industry, Innovation and Infrastructure",
+                    color: "#FD6925",
+                    tagline: "Build resilient infrastructure, promote inclusive and sustainable industrialization and foster innovation.",
+                    description: "Investments in infrastructure—transport, irrigation, energy, and information and communication technology—are crucial to achieving sustainable development and empowering communities in many countries.",
+                    impactStat: "Nearly one-third of the world's population still lacks access to reliable broadband internet connectivity.",
+                    targets: [
+                        "Develop quality, reliable, sustainable, and resilient regional and transborder infrastructure.",
+                        "Upgrade infrastructure and retrofit industries to make them sustainable with clean technologies.",
+                        "Significantly increase access to information and communications technology and universal internet access."
+                    ],
+                    questions: [
+                        {
+                            q: "Why must modern infrastructure be 'resilient' under SDG 9?",
+                            options: ["To withstand extreme weather events and climate shocks", "So it only lasts for two years", "To prevent public transit access"],
+                            correct: 0,
+                            explanation: "Resilient roads, bridges, and grids protect communities and economies from floods, storms, and earthquakes."
+                        },
+                        {
+                            q: "What does Target 9.c aim to provide in least developed countries?",
+                            options: ["Universal and affordable access to the Internet", "Coal-powered telegraph lines", "Higher mobile data taxes"],
+                            correct: 0,
+                            explanation: "Digital connectivity unlocks education, financial inclusion, and innovation opportunities."
+                        },
+                        {
+                            q: "How can existing industries become more sustainable under Target 9.4?",
+                            options: ["By retrofitting factories with clean, resource-efficient technologies", "By ignoring emissions standards", "By avoiding scientific research"],
+                            correct: 0,
+                            explanation: "Upgrading industrial processes reduces carbon intensity and waste while boosting competitiveness."
+                        }
+                    ]
+                },
+                {
+                    id: 10,
+                    title: "Reduced Inequalities",
+                    color: "#DD1367",
+                    tagline: "Reduce inequality within and among countries.",
+                    description: "Inequality within and among countries is a persistent cause for concern. Despite positive signs toward reducing inequality in some dimensions, inequality persists based on income, sex, age, disability, race, class, and religion.",
+                    impactStat: "The richest 10% of the global population currently capture over 50% of total global income.",
+                    targets: [
+                        "Progressively achieve and sustain income growth of the bottom 40% of the population at a rate higher than the national average.",
+                        "Empower and promote the social, economic, and political inclusion of all.",
+                        "Ensure equal opportunity and reduce inequalities of outcome by eliminating discriminatory laws and policies."
+                    ],
+                    questions: [
+                        {
+                            q: "Which income group does Target 10.1 aim to grow faster than the national average?",
+                            options: ["The bottom 40% of the population", "The top 1% of earners", "Only multinational executives"],
+                            correct: 0,
+                            explanation: "Target 10.1 focuses on boosting income growth for the bottom 40% to narrow wealth gaps."
+                        },
+                        {
+                            q: "What does Target 10.7 promote regarding human migration?",
+                            options: ["Orderly, safe, regular, and responsible migration and mobility", "Banning all international travel", "Removing legal protections for migrants"],
+                            correct: 0,
+                            explanation: "Well-managed migration policies protect human rights and benefit both origin and host communities."
+                        },
+                        {
+                            q: "How can governments reduce inequalities of outcome (Target 10.3)?",
+                            options: ["Eliminating discriminatory laws and adopting inclusive fiscal/wage policies", "Reducing public school funding", "Restricting voting rights"],
+                            correct: 0,
+                            explanation: "Fair taxation, minimum wages, and anti-discrimination laws promote equal opportunity for everyone."
+                        }
+                    ]
+                },
+                {
+                    id: 11,
+                    title: "Sustainable Cities and Communities",
+                    color: "#FD9D24",
+                    tagline: "Make cities and human settlements inclusive, safe, resilient and sustainable.",
+                    description: "More than half of us live in cities. By 2050, two-thirds of all humanity—6.5 billion people—will be urban. Sustainable development cannot be achieved without significantly transforming the way we build and manage urban spaces.",
+                    impactStat: "Cities occupy just 3% of Earth's land but account for 60-80% of energy consumption and 70% of carbon emissions.",
+                    targets: [
+                        "Ensure access for all to adequate, safe, and affordable housing and basic services.",
+                        "Provide access to safe, affordable, accessible, and sustainable transport systems for all.",
+                        "Provide universal access to safe, inclusive, and accessible green and public spaces."
+                    ],
+                    questions: [
+                        {
+                            q: "What share of humanity is projected to live in urban areas by 2050?",
+                            options: ["Roughly two-thirds (around 68%)", "Less than 15%", "Exactly 5%"],
+                            correct: 0,
+                            explanation: "Rapid urbanization means cities must be designed cleanly and inclusively for billions of residents."
+                        },
+                        {
+                            q: "Which transportation priority is emphasized in Target 11.2?",
+                            options: ["Expanding safe, affordable public transit for all", "Removing all sidewalks and bike lanes", "Encouraging single-occupancy diesel cars"],
+                            correct: 0,
+                            explanation: "Accessible public transport cuts traffic congestion, air pollution, and commuting inequality."
+                        },
+                        {
+                            q: "Why are urban parks and green public spaces vital under Target 11.7?",
+                            options: ["They cool city heat islands, absorb rainwater, and support community health", "They increase concrete runoff", "They block fresh airflow"],
+                            correct: 0,
+                            explanation: "Green spaces improve air quality, mental well-being, and urban flood resilience."
+                        }
+                    ]
+                },
+                {
+                    id: 12,
+                    title: "Responsible Consumption and Production",
+                    color: "#BF8B2E",
+                    tagline: "Ensure sustainable consumption and production patterns.",
+                    description: "Sustainable consumption and production is about doing more and better with less. It is also about decoupling economic growth from environmental degradation, increasing resource efficiency, and promoting circular lifestyles.",
+                    impactStat: "Global electronic waste (e-waste) exceeds 60 million metric tons annually, with less than a quarter properly recycled.",
+                    targets: [
+                        "Halve per capita global food waste at the retail and consumer levels by 2030.",
+                        "Substantially reduce waste generation through prevention, reduction, recycling, and reuse.",
+                        "Encourage companies to adopt sustainable practices and integrate sustainability reporting."
+                    ],
+                    questions: [
+                        {
+                            q: "What is the 'circular economy' model aligned with SDG 12?",
+                            options: ["Designing products to be repaired, reused, and recycled rather than discarded", "Using single-use plastics once and burying them", "Burning electronics in open pits"],
+                            correct: 0,
+                            explanation: "A circular economy keeps materials in use as long as possible, minimizing waste and extraction."
+                        },
+                        {
+                            q: "By how much does Target 12.3 aim to cut global per capita food waste by 2030?",
+                            options: ["By half (50%)", "By 2%", "It does not address food waste"],
+                            correct: 0,
+                            explanation: "Target 12.3 aims to halve retail and consumer food waste while reducing supply chain losses."
+                        },
+                        {
+                            q: "What are the '3 Rs' prioritized in Target 12.5?",
+                            options: ["Reduce, Reuse, and Recycle", "Run, Rest, and Repeat", "Remove, Replace, and Refuse"],
+                            correct: 0,
+                            explanation: "Prevention, reduction, reuse, and recycling dramatically lower environmental footprints."
+                        }
+                    ]
+                },
+                {
+                    id: 13,
+                    title: "Climate Action",
+                    color: "#3F7E44",
+                    tagline: "Take urgent action to combat climate change and its impacts.",
+                    description: "Climate change is affecting every country on every continent. It is disrupting national economies and affecting lives. Weather patterns are changing, sea levels are rising, and weather events are becoming more extreme.",
+                    impactStat: "To limit global warming to 1.5°C, global greenhouse gas emissions must drop by 43% by 2030.",
+                    targets: [
+                        "Strengthen resilience and adaptive capacity to climate-related hazards and natural disasters.",
+                        "Integrate climate change measures into national policies, strategies, and planning.",
+                        "Improve education, awareness-raising, and human/institutional capacity on climate mitigation."
+                    ],
+                    questions: [
+                        {
+                            q: "What is the primary driver of modern human-induced climate change?",
+                            options: ["Greenhouse gas emissions from burning fossil fuels", "Ocean tides and lunar phases", "Planting urban trees"],
+                            correct: 0,
+                            explanation: "Burning coal, oil, and gas releases CO2 and methane that trap heat in Earth's atmosphere."
+                        },
+                        {
+                            q: "What is the key temperature threshold emphasized in the Paris Agreement and SDG 13?",
+                            options: ["Limiting global warming to 1.5°C above pre-industrial levels", "Raising global temperatures by 5°C", "Freezing the equator"],
+                            correct: 0,
+                            explanation: "Limiting warming to 1.5°C prevents the most catastrophic climate tipping points."
+                        },
+                        {
+                            q: "What does 'climate adaptation' mean under Target 13.1?",
+                            options: ["Preparing communities and infrastructure to withstand unavoidable climate impacts", "Ignoring flood warnings", "Increasing carbon emissions"],
+                            correct: 0,
+                            explanation: "Adaptation includes early warning systems, flood defenses, and drought-resistant crops."
+                        }
+                    ]
+                },
+                {
+                    id: 14,
+                    title: "Life Below Water",
+                    color: "#0A97D9",
+                    tagline: "Conserve and sustainably use the oceans, seas and marine resources for sustainable development.",
+                    description: "The world's oceans—their temperature, chemistry, currents, and life—drive global systems that make the Earth habitable for humankind. Over three billion people depend on marine and coastal biodiversity for their livelihoods.",
+                    impactStat: "Oceans absorb around 30% of carbon dioxide produced by humans and over 90% of excess heat.",
+                    targets: [
+                        "Prevent and significantly reduce marine pollution of all kinds, particularly from land-based activities.",
+                        "Minimize and address the impacts of ocean acidification through enhanced scientific cooperation.",
+                        "Effectively regulate harvesting and end overfishing, illegal fishing, and destructive fishing practices."
+                    ],
+                    questions: [
+                        {
+                            q: "What causes 'ocean acidification' addressed in Target 14.3?",
+                            options: ["The ocean absorbing excess atmospheric carbon dioxide (CO2)", "Fish swimming too fast", "Freshwater rainfall"],
+                            correct: 0,
+                            explanation: "When seawater absorbs CO2, chemical reactions lower pH, harming coral reefs and shellfish."
+                        },
+                        {
+                            q: "Where does the majority of marine plastic pollution originate?",
+                            options: ["Land-based runoff, litter, and inadequate waste management", "Deep-sea volcanic vents", "Submarine cables"],
+                            correct: 0,
+                            explanation: "Around 80% of marine pollution starts on land and enters rivers and coastal waters."
+                        },
+                        {
+                            q: "How does Target 14.4 protect global fish stocks?",
+                            options: ["By ending overfishing and illegal, unreported, and unregulated (IUU) fishing", "By banning all marine protected areas", "By encouraging bottom trawling everywhere"],
+                            correct: 0,
+                            explanation: "Science-based fishing quotas allow marine ecosystems to replenish naturally."
+                        }
+                    ]
+                },
+                {
+                    id: 15,
+                    title: "Life on Land",
+                    color: "#56C02B",
+                    tagline: "Protect, restore and promote sustainable use of terrestrial ecosystems, sustainably manage forests, combat desertification, and halt biodiversity loss.",
+                    description: "Nature is critical to our survival: nature provides us with our oxygen, regulates our weather patterns, pollinates our crops, and produces our food, feed, and fiber. Yet roughly 1 million animal and plant species are threatened with extinction.",
+                    impactStat: "Forests are home to more than 80% of all terrestrial species of animals, plants, and insects.",
+                    targets: [
+                        "Ensure the conservation, restoration, and sustainable use of terrestrial and inland freshwater ecosystems.",
+                        "Promote sustainable management of all types of forests, halt deforestation, and restore degraded forests.",
+                        "Take urgent action to reduce the degradation of natural habitats and halt the loss of biodiversity."
+                    ],
+                    questions: [
+                        {
+                            q: "What percentage of land-based animals, plants, and insects live in forests?",
+                            options: ["More than 80%", "Around 10%", "Less than 2%"],
+                            correct: 0,
+                            explanation: "Forests harbor over 80% of terrestrial biodiversity and act as vital carbon sinks."
+                        },
+                        {
+                            q: "What is 'desertification' under Target 15.3?",
+                            options: ["Land degradation in drylands caused by climate variations and unsustainable land use", "Turning oceans into beaches", "Planting native grasslands"],
+                            correct: 0,
+                            explanation: "Restoring degraded soil prevents fertile farmland from turning into barren desert."
+                        },
+                        {
+                            q: "Why are pollinators like bees and butterflies essential to SDG 15 and human survival?",
+                            options: ["Over 75% of global food crops rely at least partially on animal pollination", "They produce fossil fuels", "They only live in Antarctica"],
+                            correct: 0,
+                            explanation: "Protecting habitats and reducing harmful pesticides preserves the pollinators our food supply depends on."
+                        }
+                    ]
+                },
+                {
+                    id: 16,
+                    title: "Peace, Justice and Strong Institutions",
+                    color: "#00689D",
+                    tagline: "Promote peaceful and inclusive societies for sustainable development, provide access to justice for all and build effective, accountable and inclusive institutions at all levels.",
+                    description: "Conflict, insecurity, weak institutions, and limited access to justice remain a great threat to sustainable development. Peaceful societies uphold human rights, the rule of law, and transparent governance.",
+                    impactStat: "Over 117 million people worldwide have been forcibly displaced due to persecution, conflict, and violence.",
+                    targets: [
+                        "Significantly reduce all forms of violence and related death rates everywhere.",
+                        "Promote the rule of law at the national and international levels and ensure equal access to justice for all.",
+                        "Substantially reduce corruption and bribery in all their forms and develop transparent institutions."
+                    ],
+                    questions: [
+                        {
+                            q: "What does 'Rule of Law' (Target 16.3) mean for citizens?",
+                            options: ["Laws apply equally to everyone, with fair and accessible justice systems", "Government officials are above the law", "Only wealthy citizens can use courts"],
+                            correct: 0,
+                            explanation: "Equal access to justice protects rights and builds trust between citizens and institutions."
+                        },
+                        {
+                            q: "Why is Target 16.9 (Legal Identity & Birth Registration for all) important?",
+                            options: ["Without legal ID, people are often excluded from healthcare, education, and voting", "It increases paper waste", "It restricts travel inside one's own city"],
+                            correct: 0,
+                            explanation: "Legal identity enables individuals to claim their rights and access essential public services."
+                        },
+                        {
+                            q: "How do transparent, accountable institutions support sustainable development?",
+                            options: ["They reduce corruption and ensure public funds serve community needs", "They hide public budgets", "They eliminate citizen participation"],
+                            correct: 0,
+                            explanation: "Accountable governance ensures resources go toward schools, hospitals, and clean infrastructure."
+                        }
+                    ]
+                },
+                {
+                    id: 17,
+                    title: "Partnerships for the Goals",
+                    color: "#19486A",
+                    tagline: "Strengthen the means of implementation and revitalize the Global Partnership for Sustainable Development.",
+                    description: "The SDGs can only be realized with strong global partnerships and cooperation. A successful development agenda requires inclusive partnerships built upon principles and values, and upon a shared vision and shared goals placing people and the planet at the center.",
+                    impactStat: "Achieving all 17 SDGs requires coordinated public, private, and civil society collaboration across 193 UN member states.",
+                    targets: [
+                        "Strengthen domestic resource mobilization and international support to developing countries.",
+                        "Enhance North-South, South-South, and triangular regional and international cooperation on science and technology.",
+                        "Encourage and promote effective public, public-private, and civil society partnerships."
+                    ],
+                    questions: [
+                        {
+                            q: "Who needs to collaborate to achieve SDG 17?",
+                            options: ["Governments, the private sector, scientists, and civil society together", "Only a single country acting alone", "Only space agencies"],
+                            correct: 0,
+                            explanation: "SDG 17 unites governments, businesses, nonprofits, and citizens to share funding, technology, and data."
+                        },
+                        {
+                            q: "What does Target 17.6 promote among nations?",
+                            options: ["Knowledge sharing and cooperation in science, technology, and innovation", "Hoarding medical patents", "Blocking international scientific research"],
+                            correct: 0,
+                            explanation: "Sharing clean technology and scientific breakthroughs accelerates progress across developing nations."
+                        },
+                        {
+                            q: "Why is reliable, disaggregated data (Target 17.18) vital for all 17 SDGs?",
+                            options: ["It allows countries to measure progress and ensure no vulnerable group is left behind", "It slows down policy decisions", "It replaces real-world action"],
+                            correct: 0,
+                            explanation: "Accurate data reveals where gaps remain so resources can be targeted effectively."
+                        }
+                    ]
+                }
+            ];
+
+            /* ----------------------------------------------------------------------
+               3. PERSISTENT APP STATE (localStorage with safe fallback)
+               ---------------------------------------------------------------------- */
+            const STORAGE_KEY = "globalgoals_sdg_app_v1";
+
+            let appState = {
+                learnerName: "Guest Learner",
+                learnerEmail: "",
+                isSignedIn: false,
+                unlockedBadges: [], // Array of SDG integer IDs (1..17)
+                currentScreen: "splash",
+                selectedSdgId: 1,
+                filterMode: "all",
+                searchQuery: ""
+            };
+
+            // Quiz session runtime state
+            let quizSession = {
+                sdgId: 1,
+                questionIndex: 0,
+                score: 0,
+                answered: false
+            };
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === "object") {
+                            appState.learnerName = parsed.learnerName || "Guest Learner";
+                            appState.learnerEmail = parsed.learnerEmail || "";
+                            appState.isSignedIn = Boolean(parsed.isSignedIn);
+                            appState.unlockedBadges = Array.isArray(parsed.unlockedBadges) ? parsed.unlockedBadges : [];
+                        }
+                    }
+                } catch (err) {
+                    // Fail gracefully if storage is restricted
+                }
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        learnerName: appState.learnerName,
+                        learnerEmail: appState.learnerEmail,
+                        isSignedIn: appState.isSignedIn,
+                        unlockedBadges: appState.unlockedBadges
+                    }));
+                } catch (err) {
+                    // Ignore storage quota/privacy errors
+                }
+            }
+
+            /* ----------------------------------------------------------------------
+               4. UI NAVIGATION & TOAST HELPERS
+               ---------------------------------------------------------------------- */
+            let toastTimer = null;
+
+            function showToast(msg) {
+                const banner = document.getElementById("toast-banner");
+                const text = document.getElementById("toast-text");
+                text.textContent = msg;
+                banner.classList.add("show");
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    banner.classList.remove("show");
+                }, 2600);
+            }
+
+            function navigateTo(screenName) {
+                const screens = ["splash", "auth", "dashboard", "detail", "quiz"];
+                screens.forEach((s) => {
+                    const el = document.getElementById("screen-" + s);
+                    if (el) {
+                        if (s === screenName) {
+                            el.classList.remove("hidden");
+                        } else {
+                            el.classList.add("hidden");
+                        }
+                    }
+                });
+                appState.currentScreen = screenName;
+
+                if (screenName === "dashboard") {
+                    renderDashboard();
+                } else if (screenName === "detail") {
+                    renderDetailScreen(appState.selectedSdgId);
+                } else if (screenName === "quiz") {
+                    startQuizSession(appState.selectedSdgId);
+                }
+            }
+
+            /* ----------------------------------------------------------------------
+               5. DASHBOARD RENDERING (All 17 SDGs + Progress + Filter)
+               ---------------------------------------------------------------------- */
+            function getInitials(name) {
+                const parts = (name || "GL").trim().split(/\s+/);
+                if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+                return (parts[0][0] + parts[1][0]).toUpperCase();
+            }
+
+            function renderDashboard() {
+                document.getElementById("dash-welcome-title").textContent = "Hello, " + appState.learnerName;
+                document.getElementById("dash-user-subtitle").textContent = appState.learnerEmail
+                    ? appState.learnerEmail + " • Pick any SDG to learn & take its quiz"
+                    : "Guest Mode • Pick any of the 17 UN SDGs below";
+                const profileBtn = document.getElementById("btn-profile-switch");
+                if (profileBtn) {
+                    profileBtn.textContent = getInitials(appState.learnerName);
+                }
+
+                const unlockedCount = appState.unlockedBadges.length;
+                const pct = Math.round((unlockedCount / 17) * 100);
+                document.getElementById("badge-counter-text").textContent = unlockedCount + " / 17 Badges";
+                document.getElementById("overall-progress-pct").textContent = pct + "% (" + unlockedCount + " of 17 Completed)";
+                document.getElementById("overall-progress-fill").style.width = pct + "%";
+
+                const grid = document.getElementById("sdg-cards-grid");
+                grid.innerHTML = "";
+
+                const q = appState.searchQuery.trim().toLowerCase();
+
+                const filtered = SDGS_DATA.filter((sdg) => {
+                    const isUnlocked = appState.unlockedBadges.includes(sdg.id);
+                    if (appState.filterMode === "unlocked" && !isUnlocked) return false;
+                    if (appState.filterMode === "remaining" && isUnlocked) return false;
+
+                    if (q) {
+                        const matchNum = String(sdg.id) === q || ("goal " + sdg.id).includes(q);
+                        const matchTitle = sdg.title.toLowerCase().includes(q);
+                        const matchTag = sdg.tagline.toLowerCase().includes(q);
+                        return matchNum || matchTitle || matchTag;
+                    }
+                    return true;
+                });
+
+                if (filtered.length === 0) {
+                    grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:40px 16px; color:#64748b; font-size:14px;">No matching SDGs found for your current search or filter.</div>';
+                    return;
+                }
+
+                filtered.forEach((sdg) => {
+                    const isUnlocked = appState.unlockedBadges.includes(sdg.id);
+                    const card = document.createElement("button");
+                    card.type = "button";
+                    card.className = "sdg-card";
+                    card.style.backgroundColor = sdg.color;
+                    // Ensure crisp contrast on Goal 7 yellow
+                    if (sdg.id === 7) {
+                        card.style.color = "#1e293b";
+                    }
+
+                    card.innerHTML = `
+                        <div class="sdg-card-top">
+                            <span class="sdg-num">${sdg.id}</span>
+                            <span class="sdg-status-tag ${isUnlocked ? "unlocked" : ""}">
+                                ${isUnlocked ? "★ Badge Unlocked" : "Learn & Quiz"}
+                            </span>
+                        </div>
+                        <div class="sdg-icon-box" style="${sdg.id === 7 ? "background:rgba(0,0,0,0.08);" : ""}">
+                            ${ICONS[sdg.id]}
+                        </div>
+                        <div class="sdg-card-title">${sdg.title}</div>
+                    `;
+
+                    card.addEventListener("click", function () {
+                        appState.selectedSdgId = sdg.id;
+                        navigateTo("detail");
+                    });
+
+                    grid.appendChild(card);
+                });
+            }
+
+            /* ----------------------------------------------------------------------
+               6. SDG DETAIL SCREEN RENDERING
+               ---------------------------------------------------------------------- */
+            function renderDetailScreen(sdgId) {
+                const sdg = SDGS_DATA.find((item) => item.id === sdgId) || SDGS_DATA[0];
+                const isUnlocked = appState.unlockedBadges.includes(sdg.id);
+
+                const banner = document.getElementById("detail-hero-banner");
+                banner.style.backgroundColor = sdg.color;
+                banner.style.color = sdg.id === 7 ? "#1e293b" : "#ffffff";
+
+                document.getElementById("detail-goal-number").textContent = "GOAL " + sdg.id;
+                document.getElementById("detail-hero-icon").innerHTML = ICONS[sdg.id];
+                document.getElementById("detail-goal-title").textContent = sdg.title;
+                document.getElementById("detail-goal-tagline").textContent = sdg.tagline;
+                document.getElementById("detail-description").textContent = sdg.description;
+                document.getElementById("detail-impact-stat").textContent = sdg.impactStat;
+
+                const targetsList = document.getElementById("detail-targets-list");
+                targetsList.innerHTML = "";
+                sdg.targets.forEach((targetText, idx) => {
+                    const li = document.createElement("li");
+                    li.innerHTML = `
+                        <span class="target-bullet">${sdg.id}.${idx + 1}</span>
+                        <span>${targetText}</span>
+                    `;
+                    targetsList.appendChild(li);
+                });
+
+                const quizBtnLabel = document.getElementById("btn-start-quiz-label");
+                quizBtnLabel.textContent = isUnlocked
+                    ? "Retake Goal " + sdg.id + " Quiz (Badge Unlocked ★)"
+                    : "Take Quiz to Unlock Goal " + sdg.id + " Badge";
+            }
+
+            /* ----------------------------------------------------------------------
+               7. INTERACTIVE QUIZ ENGINE (3 Unique Questions per SDG + Feedback)
+               ---------------------------------------------------------------------- */
+            function startQuizSession(sdgId) {
+                quizSession = {
+                    sdgId: sdgId,
+                    questionIndex: 0,
+                    score: 0,
+                    answered: false
+                };
+
+                document.getElementById("quiz-active-view").classList.remove("hidden");
+                document.getElementById("quiz-results-view").classList.add("hidden");
+                renderQuizQuestion();
+            }
+
+            function renderQuizQuestion() {
+                const sdg = SDGS_DATA.find((item) => item.id === quizSession.sdgId) || SDGS_DATA[0];
+                const total = sdg.questions.length;
+                const qObj = sdg.questions[quizSession.questionIndex];
+
+                quizSession.answered = false;
+
+                document.getElementById("quiz-goal-header").textContent = "Goal " + sdg.id + ": " + sdg.title;
+                document.getElementById("quiz-step-counter").textContent = "Question " + (quizSession.questionIndex + 1) + " of " + total;
+                document.getElementById("quiz-q-badge").textContent = "Question " + (quizSession.questionIndex + 1) + " of " + total;
+                document.getElementById("quiz-progress-fill").style.width = (((quizSession.questionIndex + 1) / total) * 100) + "%";
+                document.getElementById("quiz-question-text").textContent = qObj.q;
+
+                const feedbackBanner = document.getElementById("quiz-feedback-banner");
+                feedbackBanner.classList.add("hidden");
+                feedbackBanner.className = "feedback-banner hidden";
+
+                const nextWrap = document.getElementById("quiz-next-wrap");
+                nextWrap.classList.add("hidden");
+
+                const optionsContainer = document.getElementById("quiz-options-container");
+                optionsContainer.innerHTML = "";
+
+                const letters = ["A", "B", "C"];
+                qObj.options.forEach((optText, idx) => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "option-btn";
+                    btn.innerHTML = `
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <span class="option-letter">${letters[idx]}</span>
+                            <span>${optText}</span>
+                        </div>
+                        <span class="option-status-icon"></span>
+                    `;
+
+                    btn.addEventListener("click", function () {
+                        handleOptionSelect(idx);
+                    });
+
+                    optionsContainer.appendChild(btn);
+                });
+            }
+
+            function handleOptionSelect(selectedIndex) {
+                if (quizSession.answered) return;
+                quizSession.answered = true;
+
+                const sdg = SDGS_DATA.find((item) => item.id === quizSession.sdgId) || SDGS_DATA[0];
+                const qObj = sdg.questions[quizSession.questionIndex];
+                const isCorrect = selectedIndex === qObj.correct;
+
+                if (isCorrect) {
+                    quizSession.score += 1;
+                }
+
+                const optionButtons = document.querySelectorAll("#quiz-options-container .option-btn");
+                optionButtons.forEach((btn, idx) => {
+                    btn.disabled = true;
+                    const iconSpan = btn.querySelector(".option-status-icon");
+                    if (idx === qObj.correct) {
+                        btn.classList.add("correct");
+                        iconSpan.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"/></svg>';
+                    } else if (idx === selectedIndex && !isCorrect) {
+                        btn.classList.add("incorrect");
+                        iconSpan.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+                    }
+                });
+
+                const feedbackBanner = document.getElementById("quiz-feedback-banner");
+                feedbackBanner.classList.remove("hidden");
+                feedbackBanner.classList.add(isCorrect ? "correct" : "incorrect");
+                document.getElementById("feedback-title").textContent = isCorrect ? "Correct Answer!" : "Not Quite Right";
+                document.getElementById("feedback-explanation").textContent = qObj.explanation;
+
+                const isLast = quizSession.questionIndex >= sdg.questions.length - 1;
+                document.getElementById("btn-quiz-next-text").textContent = isLast ? "Finish & View Score" : "Next Question";
+                document.getElementById("quiz-next-wrap").classList.remove("hidden");
+            }
+
+            function advanceQuiz() {
+                const sdg = SDGS_DATA.find((item) => item.id === quizSession.sdgId) || SDGS_DATA[0];
+                if (quizSession.questionIndex < sdg.questions.length - 1) {
+                    quizSession.questionIndex += 1;
+                    renderQuizQuestion();
+                } else {
+                    finishQuiz(sdg);
+                }
+            }
+
+            function finishQuiz(sdg) {
+                document.getElementById("quiz-active-view").classList.add("hidden");
+                document.getElementById("quiz-results-view").classList.remove("hidden");
+
+                const total = sdg.questions.length;
+                const passed = quizSession.score >= 2;
+
+                if (passed) {
+                    if (!appState.unlockedBadges.includes(sdg.id)) {
+                        appState.unlockedBadges.push(sdg.id);
+                        appState.unlockedBadges.sort((a, b) => a - b);
+                        saveState();
+                    }
+                    document.getElementById("results-headline").textContent = "Badge Unlocked: Goal " + sdg.id + "!";
+                    document.getElementById("results-summary").textContent =
+                        "You scored " + quizSession.score + " out of " + total + " on " + sdg.title + ". Your official SDG " + sdg.id + " badge has been added to your vault (" + appState.unlockedBadges.length + "/17 unlocked).";
+                    showToast("★ Unlocked SDG " + sdg.id + ": " + sdg.title + " Badge!");
+                } else {
+                    document.getElementById("results-headline").textContent = "Keep Practicing!";
+                    document.getElementById("results-summary").textContent =
+                        "You scored " + quizSession.score + " out of " + total + " on " + sdg.title + ". Score at least 2 out of 3 to unlock the Goal " + sdg.id + " badge.";
+                }
+            }
+
+            /* ----------------------------------------------------------------------
+               8. BADGES VAULT MODAL RENDERING
+               ---------------------------------------------------------------------- */
+            function openBadgesModal() {
+                const grid = document.getElementById("badges-vault-grid");
+                grid.innerHTML = "";
+
+                document.getElementById("badges-modal-sub").textContent =
+                    appState.learnerName + " has unlocked " + appState.unlockedBadges.length + " of 17 official SDG badges.";
+
+                SDGS_DATA.forEach((sdg) => {
+                    const isUnlocked = appState.unlockedBadges.includes(sdg.id);
+                    const item = document.createElement("div");
+                    item.className = "badge-item" + (isUnlocked ? "" : " locked");
+                    item.innerHTML = `
+                        <div class="badge-emblem" style="background-color:${sdg.color}; ${sdg.id === 7 ? "color:#1e293b;" : ""}">
+                            ${ICONS[sdg.id]}
+                        </div>
+                        <div class="badge-name">Goal ${sdg.id}: ${sdg.title}</div>
+                        <span class="badge-state">${isUnlocked ? "★ UNLOCKED" : "LOCKED"}</span>
+                    `;
+                    grid.appendChild(item);
+                });
+
+                document.getElementById("modal-badges").classList.remove("hidden");
+            }
+
+            /* ----------------------------------------------------------------------
+               9. CLEAN DOM EVENT BINDINGS (Runs Immediately on Load)
+               ---------------------------------------------------------------------- */
+            function initEventListeners() {
+                // Screen 1: Splash CTA
+                document.getElementById("btn-get-started").addEventListener("click", function () {
+                    navigateTo(appState.isSignedIn ? "dashboard" : "auth");
+                });
+
+                // Screen 2: Auth Screen Navigation & Tabs
+                document.getElementById("btn-auth-back").addEventListener("click", function () {
+                    navigateTo("splash");
+                });
+
+                const tabSignIn = document.getElementById("tab-signin");
+                const tabSignUp = document.getElementById("tab-signup");
+                const signupNameGroup = document.getElementById("signup-name-group");
+
+                tabSignIn.addEventListener("click", function () {
+                    tabSignIn.classList.add("active");
+                    tabSignUp.classList.remove("active");
+                    signupNameGroup.classList.add("hidden");
+                    document.getElementById("auth-heading").textContent = "Welcome Back";
+                    document.getElementById("btn-auth-submit").innerHTML = "<span>Sign In &amp; Continue</span>";
+                });
+
+                tabSignUp.addEventListener("click", function () {
+                    tabSignUp.classList.add("active");
+                    tabSignIn.classList.remove("active");
+                    signupNameGroup.classList.remove("hidden");
+                    document.getElementById("auth-heading").textContent = "Create Learner Account";
+                    document.getElementById("btn-auth-submit").innerHTML = "<span>Create Account &amp; Start</span>";
+                });
+
+                document.getElementById("btn-demo-fill").addEventListener("click", function () {
+                    document.getElementById("input-name").value = "Alex Rivera";
+                    document.getElementById("input-email").value = "alex.rivera@globalgoals.org";
+                    document.getElementById("input-password").value = "sdg2030pass";
+                    showToast("Demo credentials filled! Click Sign In.");
+                });
+
+                document.getElementById("btn-guest-mode").addEventListener("click", function () {
+                    appState.learnerName = "Guest Learner";
+                    appState.learnerEmail = "";
+                    appState.isSignedIn = true;
+                    saveState();
+                    showToast("Entered as Guest Learner");
+                    navigateTo("dashboard");
+                });
+
+                document.getElementById("auth-form").addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    const emailVal = document.getElementById("input-email").value.trim();
+                    const nameVal = document.getElementById("input-name").value.trim();
+                    if (!emailVal) return;
+
+                    const derivedName = nameVal || emailVal.split("@")[0].replace(/[._-]/g, " ");
+                    appState.learnerName = derivedName.replace(/\b\w/g, (c) => c.toUpperCase());
+                    appState.learnerEmail = emailVal;
+                    appState.isSignedIn = true;
+                    saveState();
+                    showToast("Welcome, " + appState.learnerName + "!");
+                    navigateTo("dashboard");
+                });
+
+                // Screen 3: Dashboard Search, Filters, Badges & Profile Switch
+                document.getElementById("sdg-search-input").addEventListener("input", function (e) {
+                    appState.searchQuery = e.target.value;
+                    renderDashboard();
+                });
+
+                document.querySelectorAll(".chip-btn").forEach((chip) => {
+                    chip.addEventListener("click", function () {
+                        document.querySelectorAll(".chip-btn").forEach((c) => c.classList.remove("active"));
+                        chip.classList.add("active");
+                        appState.filterMode = chip.getAttribute("data-filter") || "all";
+                        renderDashboard();
+                    });
+                });
+
+                document.getElementById("btn-open-badges").addEventListener("click", openBadgesModal);
+                document.getElementById("btn-profile-switch").addEventListener("click", function () {
+                    navigateTo("auth");
+                });
+
+                // Screen 4: Detail Screen Actions
+                document.getElementById("btn-detail-back").addEventListener("click", function () {
+                    navigateTo("dashboard");
+                });
+
+                document.getElementById("btn-start-quiz").addEventListener("click", function () {
+                    navigateTo("quiz");
+                });
+
+                // Screen 5: Quiz Navigation & Results
+                document.getElementById("btn-quiz-exit").addEventListener("click", function () {
+                    navigateTo("detail");
+                });
+
+                document.getElementById("btn-quiz-next").addEventListener("click", advanceQuiz);
+
+                document.getElementById("btn-results-dashboard").addEventListener("click", function () {
+                    navigateTo("dashboard");
+                });
+
+                document.getElementById("btn-results-retry").addEventListener("click", function () {
+                    startQuizSession(appState.selectedSdgId);
+                });
+
+                // Modals: Badges Vault & FlutterFlow Build Guide
+                document.getElementById("btn-close-badges").addEventListener("click", function () {
+                    document.getElementById("modal-badges").classList.add("hidden");
+                });
+
+                document.getElementById("modal-badges").addEventListener("click", function (e) {
+                    if (e.target === this) this.classList.add("hidden");
+                });
+
+                document.getElementById("btn-open-ff-guide").addEventListener("click", function () {
+                    document.getElementById("modal-ff").classList.remove("hidden");
+                });
+
+                document.getElementById("btn-close-ff").addEventListener("click", function () {
+                    document.getElementById("modal-ff").classList.add("hidden");
+                });
+
+                document.getElementById("modal-ff").addEventListener("click", function (e) {
+                    if (e.target === this) this.classList.add("hidden");
+                });
+
+                document.querySelectorAll(".ff-tab").forEach((tab) => {
+                    tab.addEventListener("click", function () {
+                        document.querySelectorAll(".ff-tab").forEach((t) => t.classList.remove("active"));
+                        tab.classList.add("active");
+                        const targetPanel = tab.getAttribute("data-ff-tab");
+                        document.querySelectorAll(".ff-panel").forEach((panel) => {
+                            panel.classList.add("hidden");
+                        });
+                        const activeEl = document.getElementById("ff-panel-" + targetPanel);
+                        if (activeEl) activeEl.classList.remove("hidden");
+                    });
+                });
+
+                // Reset App Button
+                document.getElementById("btn-reset-all").addEventListener("click", function () {
+                    try {
+                        localStorage.removeItem(STORAGE_KEY);
+                    } catch (e) {}
+                    appState = {
+                        learnerName: "Guest Learner",
+                        learnerEmail: "",
+                        isSignedIn: false,
+                        unlockedBadges: [],
+                        currentScreen: "splash",
+                        selectedSdgId: 1,
+                        filterMode: "all",
+                        searchQuery: ""
+                    };
+                    document.getElementById("sdg-search-input").value = "";
+                    navigateTo("splash");
+                    showToast("App progress reset to start screen.");
+                });
+            }
+
+            // Initialize app immediately
+            loadState();
+            initEventListeners();
+        })();
+    </script>
+</body>
+</html>
